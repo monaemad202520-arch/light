@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Eco Lighting Simulator</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    font-family:Arial;
+    background:linear-gradient(to top,#0a1628,#133c68);
+    transition:1s;
+}
+
+.city{
+    position:relative;
+    width:100%;
+    height:100%;
+}
+
+.title{
+    position:absolute;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(255,255,255,.1);
+    color:white;
+    padding:15px 35px;
+    border-radius:20px;
+    font-size:28px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 0 20px rgba(255,255,255,.2);
+    z-index:10;
+}
+
+.status{
+    position:absolute;
+    top:100px;
+    left:50%;
+    transform:translateX(-50%);
+    color:#fff;
+    background:rgba(0,0,0,.4);
+    padding:12px 25px;
+    border-radius:15px;
+    font-size:22px;
+    z-index:10;
+}
+
+.sun,
+.moon{
+    position:absolute;
+    top:70px;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    transition:1s;
+}
+
+.sun{
+    right:120px;
+    background:#ffd93d;
+    box-shadow:0 0 60px #ffd93d;
+}
+
+.moon{
+    left:120px;
+    background:#e6f7ff;
+    box-shadow:0 0 50px #d9f3ff;
+    opacity:0;
+}
+
+.road{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:200px;
+    background:#1a1a1a;
+}
+
+.lamp{
+    position:absolute;
+    bottom:200px;
+    width:14px;
+    height:180px;
+    background:#555;
+}
+
+.lamp::before{
+    content:'';
+    position:absolute;
+    top:-8px;
+    right:-18px;
+    width:50px;
+    height:10px;
+    background:#666;
+    border-radius:10px;
+}
+
+.light{
+    position:absolute;
+    top:0;
+    right:-2px;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    background:#333;
+    transition:1s;
+    opacity:.2;
+}
+
+.light.fade{
+    opacity:1;
+    background:#ffe066;
+    box-shadow:
+    0 0 20px #ffe066,
+    0 0 50px #ffe066,
+    0 0 100px rgba(255,224,102,.8);
+}
+
+.light.on{
+    background:#ffe066;
+    box-shadow:
+    0 0 20px #ffe066,
+    0 0 50px #ffe066,
+    0 0 100px rgba(255,224,102,.8);
+}
+
+.car{
+    position:absolute;
+    bottom:80px;
+    left:-250px;
+    width:220px;
+    height:80px;
+    background:#00c2ff;
+    border-radius:20px;
+    animation:drive 8s linear infinite;
+    box-shadow:0 0 20px rgba(0,194,255,.5);
+}
+
+.car::before,
+.car::after{
+    content:'';
+    position:absolute;
+    bottom:-18px;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:#111;
+    border:6px solid #777;
+}
+
+.car::before{
+    left:20px;
+}
+
+.car::after{
+    right:20px;
+}
+
+.controls{
+    position:absolute;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:20px;
+    z-index:20;
+}
+
+button{
+    border:none;
+    padding:15px 28px;
+    border-radius:15px;
+    font-size:20px;
+    cursor:pointer;
+    transition:.3s;
+    font-weight:bold;
+}
+
+button:hover{
+    transform:scale(1.07);
+}
+
+.info{
+    position:absolute;
+    right:20px;
+    top:170px;
+    width:320px;
+    background:rgba(255,255,255,.08);
+    color:white;
+    padding:20px;
+    border-radius:20px;
+    line-height:2;
+    backdrop-filter:blur(8px);
+}
+
+.green{
+    color:#6dff81;
+}
+
+.yellow{
+    color:#ffe066;
+}
+
+@keyframes drive{
+
+    0%{
+        left:-250px;
+    }
+
+    100%{
+        left:110%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="city">
+
+    <div class="title">
+        🌍 SMART ECO LIGHTING CITY
+    </div>
+
+    <div class="status" id="status">
+        ☀️ نهار — الإضاءة مطفأة لتوفير الطاقة
+    </div>
+
+    <div class="sun" id="sun"></div>
+    <div class="moon" id="moon"></div>
+
+    <div class="info">
+        <div>📡 mmWave Presence Sensor</div>
+        <div>📶 Wi‑Fi Smart Control</div>
+        <div>☁️ MQTT Cloud Connection</div>
+        <div>💡 <span class="yellow">الإضاءة الذكية</span></div>
+        <div>♻️ <span class="green">توفير الطاقة التلقائي</span></div>
+        <div>🚶 تعتمد على مستشعر الحركة PIR</div>
+        <div>🌙 تعمل ليلًا فقط باستخدام LDR</div>
+    </div>
+
+    <div class="lamp" style="right:120px;">
+        <div class="light"></div>
+    </div>
+
+    <div class="lamp" style="right:350px;">
+        <div class="light"></div>
+    </div>
+
+    <div class="lamp" style="right:580px;">
+        <div class="light"></div>
+    </div>
+
+    <div class="lamp" style="right:810px;">
+        <div class="light"></div>
+    </div>
+
+    <div class="car"></div>
+
+    <div class="road"></div>
+
+    <div class="controls">
+
+        <button onclick="setDay()">
+            ☀️ وضع النهار
+        </button>
+
+        <button onclick="setNight()">
+            🌙 وضع الليل
+        </button>
+
+        <button onclick="detectMotion()">
+            🚶 اكتشاف حركة
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const body = document.body;
+const statusText = document.getElementById('status');
+const sun = document.getElementById('sun');
+const moon = document.getElementById('moon');
+const lights = document.querySelectorAll('.light');
+
+let isNight = false;
+let timeout;
+
+function setDay(){
+
+    isNight = false;
+
+    body.style.background = 'linear-gradient(to top,#0a1628,#133c68)';
+
+    sun.style.opacity = '1';
+    moon.style.opacity = '0';
+
+    lights.forEach((light,index)=>{
+
+            setTimeout(()=>{
+                light.classList.remove('fade');
+            },index * 250);
+
+        });
+
+    statusText.innerHTML = '☀️ نهار — الإضاءة مطفأة لتوفير الطاقة';
+}
+
+function setNight(){
+
+    isNight = true;
+
+    body.style.background = 'linear-gradient(to top,#02050d,#08192e)';
+
+    sun.style.opacity = '0';
+    moon.style.opacity = '1';
+
+    statusText.innerHTML = '🌙 ليل — النظام في وضع الاستعداد';
+}
+
+function detectMotion(){
+
+    if(!isNight){
+
+        statusText.innerHTML = '☀️ يوجد ضوء نهاري — لا حاجة للإضاءة';
+        return;
+    }
+
+    lights.forEach((light,index)=>{
+
+        setTimeout(()=>{
+            light.classList.add('fade');
+        },index * 300);
+
+    });
+
+    statusText.innerHTML = '🚶 تم اكتشاف شخص — النظام يرفع الإضاءة تدريجيًا';
+
+    clearTimeout(timeout);
+
+    timeout = setTimeout(()=>{
+
+        lights.forEach((light,index)=>{
+
+            setTimeout(()=>{
+                light.classList.remove('fade');
+            },index * 250);
+
+        });
+
+        statusText.innerHTML = '♻️ لا يوجد أشخاص — خفض الإضاءة وتوفير الطاقة';
+
+    },5000);
+}
+
+</script>
+
+</body>
+</html>
